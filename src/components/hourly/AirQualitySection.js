@@ -43,7 +43,7 @@ const pollutantStyles = StyleSheet.create({
   },
   label: {
     fontSize: 11,
-    color: COLORS.brandTextSecondary,
+    color: COLORS.brandPrimary,
     fontWeight: '600',
     textTransform: 'uppercase',
     // textTransform works on Text in RN. Supported values:
@@ -67,10 +67,10 @@ const pollutantStyles = StyleSheet.create({
 const AirQualitySection = ({ data }) => {
   if (!data) return null;
 
-  const { current } = data;
+  const { current, hourly } = data;
   // Adjust field names to match your fetchCurrentAirQuality response.
 
-  const aqi = current?.european_aqi ?? current?.us_aqi ?? 0;
+  const aqi = current?.european_aqi ?? 0;
   const aqiInfo = getAqiInfo(aqi);
 
   return (
@@ -100,14 +100,28 @@ const AirQualitySection = ({ data }) => {
         {/* flexWrap: 'wrap' + width: '48%' on each child
             creates a 2-column grid. This is the standard RN
             pattern to replace CSS Grid. */}
-        <PollutantItem label="PM2.5" value={current?.pm2_5} unit="μg/m³" />
-        <PollutantItem label="PM10" value={current?.pm10} unit="μg/m³" />
+        <PollutantItem label="PM2.5" value={current?.pm2_5} unit="µg/m³ " />
+        <PollutantItem label="PM10" value={current?.pm10} unit="µg/m³ " />
+        <PollutantItem
+          label="CO"
+          value={current?.carbon_monoxide}
+          unit="µg/m³ "
+        />
+        <PollutantItem
+          label="CO₂"
+          value={current?.carbon_dioxide}
+          unit="ppm "
+        />
         <PollutantItem
           label="NO₂"
           value={current?.nitrogen_dioxide}
-          unit="μg/m³"
+          unit="µg/m³ "
         />
-        <PollutantItem label="O₃" value={current?.ozone} unit="μg/m³" />
+        <PollutantItem
+          label="SO₂"
+          value={current?.sulphur_dioxide}
+          unit="µg/m³ "
+        />
       </View>
     </View>
   );

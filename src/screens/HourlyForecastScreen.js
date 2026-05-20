@@ -20,7 +20,6 @@ import {
 //   When the user pulls down from the top, onRefresh fires.
 //   Shows a native Android loading indicator at the top during refresh.
 
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocation } from '../context/LocationContext';
 import useCurrentAirQuality from '../hooks/useCurrentAirQuality';
 import useCurrentWeather from '../hooks/useCurrentWeather';
@@ -107,6 +106,11 @@ const HourlyForecastScreen = () => {
     // No manual refetch needed — the key change triggers it.
   }, []);
 
+  //what happening is we are getting the air quality data hourly and current time sometimes in minutes that is why iam using this constant so that i can show the air quality data per hour on any date .
+  const currentHour = new Date().getHours().toString().padStart(2, '0');
+  const targetTime = `${selectedDate}T${currentHour}:00`;
+  const timeIndex = weatherData?.hourly?.time?.indexOf(targetTime) ?? 0;
+
   // ── Render states ───────────────────────────────────────────────────────
 
   // State 1: Still getting GPS location
@@ -138,77 +142,73 @@ const HourlyForecastScreen = () => {
 
   // State 5: All good — render the full screen
   return (
-    <SafeAreaView style={styles.safeArea} edges={['bottom']}>
-      <ScrollView
-        style={styles.scrollView}
-        contentContainerStyle={styles.scrollContent}
-        // ScrollView has TWO style props:
-        //   style → styles the ScrollView container itself (the outer View)
-        //   contentContainerStyle → styles the inner content wrapper
-        //     Use contentContainerStyle for padding, alignment of content.
-        //     If you put padding in 'style', it clips the scroll area.
+    <ScrollView
+      style={styles.scrollView}
+      contentContainerStyle={styles.scrollContent}
+      // ScrollView has TWO style props:
+      //   style → styles the ScrollView container itself (the outer View)
+      //   contentContainerStyle → styles the inner content wrapper
+      //     Use contentContainerStyle for padding, alignment of content.
+      //     If you put padding in 'style', it clips the scroll area.
 
-        showsVerticalScrollIndicator={false}
-        // Hides the vertical scrollbar track on the right side.
-        // Common in mobile apps for a cleaner look.
+      showsVerticalScrollIndicator={false}
+      // Hides the vertical scrollbar track on the right side.
+      // Common in mobile apps for a cleaner look.
 
-        refreshControl={
-          <RefreshControl
-            refreshing={isRefreshing}
-            // When true, shows the native pull-to-refresh spinner at top.
-            onRefresh={handleRefresh}
-            // Called when user pulls down past the threshold.
-            colors={[COLORS.brandPrimary]}
-            // Android: color of the spinning indicator.
-            // Takes an array — Android cycles through them during animation.
-            tintColor={COLORS.brandPrimary}
-            // iOS: color of the spinner (ignored on Android).
-          />
-        }
-      >
-        {/* ── Location info bar ── */}
-        <View style={styles.locationBar}>
-          <Text style={styles.locationIcon}>📍</Text>
-          <Text style={styles.locationText} numberOfLines={1}>
-            {location?.latitude?.toFixed(4)}, {location?.longitude?.toFixed(4)}
-            {/* numberOfLines={1} truncates text with '...' if too long.
+      refreshControl={
+        <RefreshControl
+          refreshing={isRefreshing}
+          // When true, shows the native pull-to-refresh spinner at top.
+          onRefresh={handleRefresh}
+          // Called when user pulls down past the threshold.
+          colors={[COLORS.brandPrimary]}
+          // Android: color of the spinning indicator.
+          // Takes an array — Android cycles through them during animation.
+          tintColor={COLORS.brandPrimary}
+          // iOS: color of the spinner (ignored on Android).
+        />
+      }
+    >
+      {/* ── Location info bar ── */}
+      <View style={styles.locationBar}>
+        <Text style={styles.locationIcon}>📍</Text>
+        <Text style={styles.locationText} numberOfLines={1}>
+          {location?.latitude?.toFixed(4)}, {location?.longitude?.toFixed(4)}
+          {/* numberOfLines={1} truncates text with '...' if too long.
                 Equivalent to CSS: white-space: nowrap; overflow: hidden;
                 text-overflow: ellipsis. */}
-          </Text>
+        </Text>
+      </View>
+
+      {/* ── Date selector ── */}
+      <DateSelector
+        selectedDate={selectedDate}
+        onDateChange={handleDateChange}
+      />
+
+      {/* ── Main weather card ── */}
+      <WeatherCard data={weatherData} timeIndex={timeIndex} />
+
+      {/* ── Air quality section ── */}
+      {isAqiPending ? (
+        <View style={styles.aqiLoader}>
+          <Text style={styles.aqiLoaderText}>Loading air quality...</Text>
         </View>
-
-        {/* ── Date selector ── */}
-        <DateSelector
-          selectedDate={selectedDate}
-          onDateChange={handleDateChange}
-        />
-
-        {/* ── Main weather card ── */}
-        <WeatherCard data={weatherData} />
-
-        {/* ── Air quality section ── */}
-        {isAqiPending ? (
-          <View style={styles.aqiLoader}>
-            <Text style={styles.aqiLoaderText}>Loading air quality...</Text>
-          </View>
-        ) : isAqiError ? (
-          <View style={styles.aqiLoader}>
-            <Text style={styles.aqiLoaderText}>
-              Air quality data unavailable
-            </Text>
-          </View>
-        ) : (
-          <AirQualitySection data={aqiData} />
-        )}
-
-        {/* Phase 8 charts will be added here */}
-        <View style={styles.chartsPlaceholder}>
-          <Text style={styles.chartsPlaceholderText}>
-            📈 Charts coming in Phase 8
-          </Text>
+      ) : isAqiError ? (
+        <View style={styles.aqiLoader}>
+          <Text style={styles.aqiLoaderText}>Air quality data unavailable</Text>
         </View>
-      </ScrollView>
-    </SafeAreaView>
+      ) : (
+        <AirQualitySection data={aqiData} />
+      )}
+
+      {/* Phase 8 charts will be added here */}
+      <View style={styles.chartsPlaceholder}>
+        <Text style={styles.chartsPlaceholderText}>
+          📈 Charts coming in Phase 8
+        </Text>
+      </View>
+    </ScrollView>
   );
 };
 
@@ -219,6 +219,7 @@ const styles = StyleSheet.create({
   },
   scrollView: {
     flex: 1,
+    backgroundColor: COLORS.brandBg,
   },
   scrollContent: {
     padding: SPACING.lg,

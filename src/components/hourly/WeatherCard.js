@@ -5,6 +5,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { useTemperatureUnit } from '../../context/TemperatureUnitContext';
 import { COLORS, RADIUS, SPACING, TYPOGRAPHY } from '../../theme';
+import { formatTime } from '../../utils/formateTime';
 
 // ── Stat Item ─────────────────────────────────────────────────────────────
 // A small reusable sub-component for each weather stat (wind, humidity etc).
@@ -22,7 +23,7 @@ const StatItem = ({ icon, label, value }) => (
 
 const statStyles = StyleSheet.create({
   container: {
-    flex: 1,
+    width: '33.33%',
     // flex: 1 on each StatItem inside a flexDirection:'row' parent
     // means all items share the width equally. 4 items = 25% each.
     alignItems: 'center',
@@ -78,7 +79,7 @@ function getRandomInt(min, max) {
 
 // ── Main Component ────────────────────────────────────────────────────────
 
-const WeatherCard = ({ data }) => {
+const WeatherCard = ({ data, timeIndex }) => {
   console.log(data);
   // data: the response object from useCurrentWeather hook.
   // Shape depends on your fetchCurrentWeather API function.
@@ -97,6 +98,7 @@ const WeatherCard = ({ data }) => {
   const {
     current,
     hourly,
+    daily,
     // Open-Meteo returns a 'current' object with current conditions.
   } = data;
 
@@ -154,20 +156,54 @@ const WeatherCard = ({ data }) => {
           // Works in RN (Hermes supports modern JS).
         />
         <StatItem
+          icon="🌧️"
+          label="precipitation"
+          value={`${current?.precipitation ?? 0}mm`}
+        />
+        <StatItem
+          icon="☀️"
+          label="uv_index"
+          value={`${current?.uv_index ?? 0}`}
+        />
+        <StatItem
           icon="💨"
           label="Wind"
-          value={`${hourly?.wind_speed_10m[0] ?? 0}km/h`}
+          value={`${hourly?.wind_speed_10m[timeIndex] ?? 0}km/h`}
         />
         <StatItem
           icon="👁️"
           label="Visibility"
-          value={`${((current?.visibility ?? 0) / 1000).toFixed(1)} km`}
+          value={`${hourly?.visibility[timeIndex] ?? 0}km`}
           // visibility comes in meters from Open-Meteo, convert to km.
         />
         <StatItem
           icon="🌡️"
-          label="Dew Point"
-          value={`${Math.round(current?.dew_point_2m ?? 0)}${unit}`}
+          label="pressure"
+          value={`${hourly?.pressure_msl[timeIndex] ?? 0}hPa`}
+        />
+        <StatItem
+          icon="🔥"
+          label="Temp_Max"
+          value={`${daily?.temperature_2m_max[0] ?? 0}${
+            isCelsius ? '°C' : '°F'
+          }`}
+        />
+        <StatItem
+          icon="🥶"
+          label="Temp_Min"
+          value={`${daily?.temperature_2m_min[0] ?? 0}${
+            isCelsius ? '°C' : '°F'
+          }`}
+        />
+        <StatItem
+          icon="🌅"
+          label="Sunrise"
+          value={`${formatTime(daily?.sunrise[0])}`}
+        />
+        <StatItem
+          icon="🌇"
+          label="Sunset"
+          value={`${formatTime(daily?.sunset[0])}`}
         />
       </View>
     </View>
@@ -221,6 +257,8 @@ const styles = StyleSheet.create({
   },
   statsRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
+
     // All 4 StatItems in a horizontal row.
   },
 });
