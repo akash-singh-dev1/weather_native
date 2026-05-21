@@ -34,7 +34,7 @@ const queryClient = new QueryClient({
 
 const App = () => {
   return (
-    // Order matters: SafeAreaProvider → NavigationContainer → QueryClientProvider
+    /*// Order matters: SafeAreaProvider → NavigationContainer →  QueryClientProvider*/
     <SafeAreaProvider>
       <TemperatureUnitProvider>
         <LocationProvider>

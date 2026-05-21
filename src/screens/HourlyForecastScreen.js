@@ -27,6 +27,12 @@ import useCurrentWeather from '../hooks/useCurrentWeather';
 import ErrorCard from '../components/common/ErrorCard';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import AirQualitySection from '../components/hourly/AirQualitySection';
+import AirQualityChart from '../components/hourly/charts/AirQualityChart';
+import HumidityChart from '../components/hourly/charts/HumidityChart';
+import PrecipitationChart from '../components/hourly/charts/PrecipitationChart';
+import TemperatureChart from '../components/hourly/charts/TemperatureChart';
+import UVIndexChart from '../components/hourly/charts/UVIndexChart';
+import WindChart from '../components/hourly/charts/WindChart';
 import DateSelector from '../components/hourly/DateSelector';
 import WeatherCard from '../components/hourly/WeatherCard';
 import { COLORS, RADIUS, SPACING, TYPOGRAPHY } from '../theme';
@@ -203,11 +209,20 @@ const HourlyForecastScreen = () => {
       )}
 
       {/* Phase 8 charts will be added here */}
-      <View style={styles.chartsPlaceholder}>
+      <TemperatureChart hourly={weatherData?.hourly} />
+      <HumidityChart hourly={weatherData?.hourly} />
+      <PrecipitationChart hourly={weatherData?.hourly} />
+      <WindChart hourly={weatherData?.hourly} />
+      <UVIndexChart hourly={weatherData?.hourly} />
+      {/* AQI chart only renders when AQI data loaded successfully */}
+      {!isAqiPending && !isAqiError && aqiData?.hourly && (
+        <AirQualityChart hourly={aqiData.hourly} />
+      )}
+      {/* <View style={styles.chartsPlaceholder}>
         <Text style={styles.chartsPlaceholderText}>
           📈 Charts coming in Phase 8
         </Text>
-      </View>
+      </View> */}
     </ScrollView>
   );
 };

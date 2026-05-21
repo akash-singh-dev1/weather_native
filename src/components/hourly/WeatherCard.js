@@ -5,8 +5,8 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { useTemperatureUnit } from '../../context/TemperatureUnitContext';
 import { COLORS, RADIUS, SPACING, TYPOGRAPHY } from '../../theme';
+import celsiusToFahrenheit from '../../utils/celsiusToFahrenheit';
 import { formatTime } from '../../utils/formateTime';
-
 // ── Stat Item ─────────────────────────────────────────────────────────────
 // A small reusable sub-component for each weather stat (wind, humidity etc).
 // Defining it in the same file since it's only used here.
@@ -80,7 +80,7 @@ function getRandomInt(min, max) {
 // ── Main Component ────────────────────────────────────────────────────────
 
 const WeatherCard = ({ data, timeIndex }) => {
-  console.log(data);
+  // console.log(data);
   // data: the response object from useCurrentWeather hook.
   // Shape depends on your fetchCurrentWeather API function.
   // Adjust the field names below to match your actual API response.
@@ -184,16 +184,20 @@ const WeatherCard = ({ data, timeIndex }) => {
         <StatItem
           icon="🔥"
           label="Temp_Max"
-          value={`${daily?.temperature_2m_max[0] ?? 0}${
-            isCelsius ? '°C' : '°F'
-          }`}
+          value={`${
+            isCelsius
+              ? daily?.temperature_2m_max[0] ?? 0
+              : celsiusToFahrenheit(daily?.temperature_2m_max[0]) ?? 0
+          }${isCelsius ? '°C' : '°F'}`}
         />
         <StatItem
           icon="🥶"
           label="Temp_Min"
-          value={`${daily?.temperature_2m_min[0] ?? 0}${
-            isCelsius ? '°C' : '°F'
-          }`}
+          value={`${
+            isCelsius
+              ? daily?.temperature_2m_min[0] ?? 0
+              : celsiusToFahrenheit(daily?.temperature_2m_min[0]) ?? 0
+          }${isCelsius ? '°C' : '°F'}`}
         />
         <StatItem
           icon="🌅"
